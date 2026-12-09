@@ -6,7 +6,8 @@ source venv/bin/activate
 
 # Acitvate code on Remote-PC
 
-python3 voice_controller.py
+python3 listener.py
+python3 transcribe.py
 
 # Activate code on Raspberry Pi
 
