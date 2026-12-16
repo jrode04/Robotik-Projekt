@@ -1,0 +1,17 @@
+# Setting up explore_lite - uses different git repo so it can be saved in this one
+# Only necessary once!
+
+mkdir -p ~/explore_ws/src
+cd ~/explore_ws/src
+git clone https://github.com/robo-friends/m-explore-ros2.git
+cd ~/explore_ws
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths src --ignore-src -y
+colcon build --packages-up-to explore_lite
+source install/setup.bash
+
+
+
+# In new terminal before using explore_lite  
+
+source ~/Desktop/explore_ws/install/setup.bash
