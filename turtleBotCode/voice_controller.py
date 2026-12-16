@@ -3,6 +3,7 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 from geometry_msgs.msg import TwistStamped
+from sound_feedback import SoundFeedback
 
 LINEAR_SPEED = 0.10    # meters per second
 ANGULAR_SPEED = 0.50   # radians per second
@@ -17,6 +18,7 @@ class VoiceController(Node):
             String, "transcription", self.on_text, 10
         )
         self.publisher = self.create_publisher(TwistStamped, "cmd_vel", 10)
+        self.sound_feedback = SoundFeedback(self)
         self.timer = self.create_timer(0.1, self.on_timer)
 
         self.linear = 0.0
@@ -36,27 +38,34 @@ class VoiceController(Node):
         if "stop" in words:
             self.linear = 0.0
             self.angular = 0.0
+            command = "stop"
         elif "forward" in words:
             self.linear = LINEAR_SPEED
             self.angular = 0.0
+            command = "forward"
         elif "back" in words or "backward" in words:
             self.linear = -LINEAR_SPEED
             self.angular = 0.0
+            command = "backward"
         elif "left" in words:
             self.linear = 0.0
             self.angular = ANGULAR_SPEED
+            command = "left"
         elif "right" in words:
             self.linear = 0.0
             self.angular = -ANGULAR_SPEED
+            command = "right"
                 
         else:
             self.get_logger().info("No command found.")
             return
 
         self.stop_time = self.now_seconds() + MOVE_TIME
+        self.sound_feedback.play(command)
 
     def on_timer(self):
-        if self.now_seconds() < self.stop_time:
+        now = self.now_seconds()
+        if now < self.stop_time:
             self.send_speed(self.linear, self.angular)
         else:
             self.send_speed(0.0, 0.0)
